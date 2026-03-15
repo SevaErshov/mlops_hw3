@@ -5,7 +5,6 @@ from typing import List
 
 from app.model import RubertEmbedder
 from app.model_onnx import RubertEmbedderONNX
-from app.model_batching import RubertEmbedderBatching
 
 app = FastAPI(title="Ershov HW3")
 
@@ -14,8 +13,6 @@ if model_version == "pytorch":
     model = RubertEmbedder()
 elif model_version == "onnx":
     model = RubertEmbedderONNX()
-elif model_version == "onnx_batching":
-    model = RubertEmbedderBatching()
 
 class EmbedRequest(BaseModel):
     texts: List[str]
@@ -24,9 +21,8 @@ class EmbedRequest(BaseModel):
 class EmbedResponse(BaseModel):
     embeddings: List[List[float]]
 
-
 @app.on_event("startup")
-def warmup():
+async def warmup():
     model.encode(["warmup"])
     print("Model warmup complete")
 
@@ -38,10 +34,6 @@ def health():
 
 @app.post("/embed", response_model=EmbedResponse)
 def embed(req: EmbedRequest):
-
     embeddings = model.encode(req.texts)
-
-    return {
-        "embeddings": embeddings.tolist(),
-    }
+    return {'embeddings': embeddings.tolist()}
 
