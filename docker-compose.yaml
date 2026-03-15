@@ -1,0 +1,25 @@
+services:
+  rubert_inference:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: rubert_inference_ershov
+
+    working_dir: /app
+
+    volumes:
+      - ./:/app
+
+    ports:
+      - "8024:8888"
+
+    environment:
+      - USER=$USER
+
+    command: >
+      sh -c "
+      MODEL_VERSION=pytorch uvicorn app.main:app --host 0.0.0.0 --port 8024 --reload &
+      MODEL_VERSION=onnx uvicorn app.main:app --host 0.0.0.0 --port 8025 --reload &
+      wait
+      "
